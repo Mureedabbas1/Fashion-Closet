@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="47" fill="#090909" stroke="#d6b46b" stroke-width="5"/>
+<circle cx="50" cy="50" r="39" fill="none" stroke="#d6b46b" stroke-width="1.5"/>
+<text x="50" y="61" text-anchor="middle" font-family="Georgia,serif" font-size="35" font-weight="bold" fill="#e5c985">FC</text>
+</svg>

@@ -31,30 +31,30 @@
 <section id="dashboard" hidden>
   <div class="heading"><div><p style="color:#a17d45;font-size:9px;letter-spacing:2px;margin:0 0 8px">FASHION CLOSET · CONTROL ROOM</p><h1>Product Management</h1><p class="muted" id="signedInAs"></p></div><button class="btn light" id="logoutBtn">Log Out</button></div>
   <div id="dashNotice" class="notice"></div>
-  <div class="quick-guide"><div class="guide-step"><b>مرحلہ 1</b>نیچے Enter the product name, price and image below.</div><div class="guide-step"><b>مرحلہ 2</b>Save it and the product will appear in your list.</div><div class="guide-step"><b>مرحلہ 3</b>Keep it Active to display it on the website.</div></div><div class="stats"><div class="stat"><small>Total Products</small><strong id="totalCount">0</strong></div><div class="stat"><small>Active Products</small><strong id="activeCount">0</strong></div><div class="stat"><small>Featured Products</small><strong id="featuredCount">0</strong></div></div>
+  <div class="quick-guide"><div class="guide-step"><b>STEP 1</b>Enter the product name, price and image below.</div><div class="guide-step"><b>STEP 2</b>Save it and the product will appear in your list.</div><div class="guide-step"><b>STEP 3</b>Keep it Active to display it on the website.</div></div><div class="stats"><div class="stat"><small>Total Products</small><strong id="totalCount">0</strong></div><div class="stat"><small>Active Products</small><strong id="activeCount">0</strong></div><div class="stat"><small>Featured Products</small><strong id="featuredCount">0</strong></div></div>
   <div class="layout">
     <section class="panel">
       <h2 id="formTitle">Add a New Product</h2><p class="hint">Only three fields are required: name, price and image. All other details are optional.</p>
       <form id="productForm">
         <input type="hidden" id="productId">
         <div class="primary-field">
-          <div class="field"><label for="title">Product Name *</label><input id="title" maxlength="120" required placeholder="مثلاً خوبصورت لان سوٹ"></div>
+          <div class="field"><label for="title">Product Name *</label><input id="title" maxlength="120" required placeholder="e.g. Elegant Lawn Suit"></div>
           <div class="field"><label for="price">Price (PKR) *</label><input id="price" type="number" min="0" step="0.01" required value="0"></div>
           <div class="field"><label for="imageFile">Upload Product Image</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
-          <img id="imagePreview" class="preview" alt="پروڈکٹ کی تصویر">
+          <img id="imagePreview" class="preview" alt="Product image preview">
           <p class="hint">JPG, PNG or WEBP image. Maximum size: 5MB.</p>
         </div>
         <details class="advanced"><summary>Additional Details (Optional) — Click to Expand</summary>
-          <div class="field"><label for="category">کیٹیگری</label><select id="category"><option>Clothing</option><option>Abayas</option><option>Kurtas & Shalwar Kameez</option><option>Western Wear</option><option>Event & Wedding</option><option>Handbags</option><option>Shoes</option><option>Watches</option><option>Jewellery</option><option>Perfumes</option><option>Beauty</option><option>Accessories</option><option>Other</option></select></div>
-          <div class="field"><label for="audience">کس کے لیے؟</label><select id="audience"><option>Ladies</option><option>Gents</option><option>Unisex</option></select></div>
-          <div class="field"><label for="comparePrice">Compare-at Price (Optional)</label><input id="comparePrice" type="number" min="0" step="0.01" placeholder="اختیاری"></div>
+          <div class="field"><label for="category">Category</label><select id="category"><option>Clothing</option><option>Abayas</option><option>Kurtas & Shalwar Kameez</option><option>Western Wear</option><option>Event & Wedding</option><option>Handbags</option><option>Shoes</option><option>Watches</option><option>Jewellery</option><option>Perfumes</option><option>Beauty</option><option>Accessories</option><option>Other</option></select></div>
+          <div class="field"><label for="audience">Audience</label><select id="audience"><option>Ladies</option><option>Gents</option><option>Unisex</option></select></div>
+          <div class="field"><label for="comparePrice">Compare-at Price (Optional)</label><input id="comparePrice" type="number" min="0" step="0.01" placeholder="Optional"></div>
           <div class="field"><label for="stock">Stock Quantity</label><input id="stock" type="number" min="0" step="1" value="0"></div>
           <div class="field"><label for="imageUrl">Image URL (if not uploading a file)</label><input id="imageUrl" type="url" placeholder="https://..."></div>
           <div class="field"><label for="description">Product Description</label><textarea id="description" rows="3" maxlength="1200" placeholder="Fabric, size, colour, etc."></textarea></div>
           <label class="check"><input id="featured" type="checkbox"> Feature on Homepage</label>
           <label class="check"><input id="active" type="checkbox" checked> Show on Website</label>
         </details>
-        <div class="actions"><button class="btn dark" id="saveBtn" type="submit">محفوظ کریں</button><button class="btn light" id="clearBtn" type="button">Clear Form</button></div>
+        <div class="actions"><button class="btn dark" id="saveBtn" type="submit">Save Product</button><button class="btn light" id="clearBtn" type="button">Clear Form</button></div>
       </form>
     </section>
     <section class="panel">
@@ -95,7 +95,7 @@ function renderProducts(){
   if(!shown.length){$('productList').innerHTML='<div class="empty">No products found. Use the form to add a new product.</div>';return;}
   $('productList').innerHTML=shown.map(p=>'<article class="product"><img src="'+esc(p.image_url||'')+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><h3>'+esc(p.title)+'</h3><p>'+esc(p.category)+' · '+esc(p.audience)+'<br><b>'+money(p.price)+'</b> · Stock: '+Number(p.stock||0)+' · '+(p.is_active?'Active':'Hidden')+(p.is_featured?' · Featured':'')+'</p></div><div class="product-actions"><button class="btn light" data-edit="'+p.id+'">Edit</button><button class="btn danger" data-delete="'+p.id+'">Delete</button></div></article>').join('');
 }
-function resetForm(){ $('productForm').reset();$('productId').value='';$('price').value='0';$('stock').value='0';$('active').checked=true;$('formTitle').textContent='Add a New Product';$('saveBtn').textContent='محفوظ کریں';$('imageUrl').value='';$('imagePreview').style.display='none';$('imageFile').value='';}
+function resetForm(){ $('productForm').reset();$('productId').value='';$('price').value='0';$('stock').value='0';$('active').checked=true;$('formTitle').textContent='Add a New Product';$('saveBtn').textContent='Save Product';$('imageUrl').value='';$('imagePreview').style.display='none';$('imageFile').value='';}
 function editProduct(id){
  const p=products.find(x=>x.id===id);if(!p)return;
  $('productId').value=p.id;$('title').value=p.title;$('category').value=p.category;$('audience').value=p.audience;$('price').value=p.price;$('comparePrice').value=p.compare_at_price??'';$('stock').value=p.stock;$('imageUrl').value=p.image_url||'';$('description').value=p.description||'';$('featured').checked=p.is_featured;$('active').checked=p.is_active;$('formTitle').textContent='Edit product';$('saveBtn').textContent='Save Changes';

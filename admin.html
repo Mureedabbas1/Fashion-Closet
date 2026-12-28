@@ -37,28 +37,22 @@
       <h2 id="formTitle">نیا پروڈکٹ شامل کریں</h2><p class="hint">صرف تین چیزیں ضروری ہیں: نام، قیمت اور تصویر۔ باقی تفصیل اختیاری ہے۔</p>
       <form id="productForm">
         <input type="hidden" id="productId">
-        <div class="primary-field"><div class="field"><label for="title">پروڈکٹ کا نام *</label><input id="title" maxlength="120" required placeholder="e.g. Embroidered Lawn Suit"></div>
-        <div class="form-grid">
-          <div class="field"><label for="category">Category *</label><select id="category"><option>Clothing</option><option>Abayas</option><option>Kurtas & Shalwar Kameez</option><option>Western Wear</option><option>Event & Wedding</option><option>Handbags</option><option>Shoes</option><option>Watches</option><option>Jewellery</option><option>Perfumes</option><option>Beauty</option><option>Accessories</option><option>Other</option></select></div>
-          <div class="field"><label for="audience">Collection</label><select id="audience"><option>Ladies</option><option>Gents</option><option>Unisex</option></select></div>
+        <div class="primary-field">
+          <div class="field"><label for="title">پروڈکٹ کا نام *</label><input id="title" maxlength="120" required placeholder="مثلاً خوبصورت لان سوٹ"></div>
           <div class="field"><label for="price">قیمت (روپے) *</label><input id="price" type="number" min="0" step="0.01" required value="0"></div>
-          <div class="field"><label for="comparePrice">Old price (PKR)</label><input id="comparePrice" type="number" min="0" step="0.01" placeholder="Optional"></div>
-          <div class="field"><label for="stock">Stock quantity</label><input id="stock" type="number" min="0" step="1" value="0"></div>
-          <div class="field"><label for="imageFile">تصویر اپ لوڈ کریں *</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
-        </div></div>
-        <img id="imagePreview" class="preview" alt="پروڈکٹ کی تصویر">
-        <p class="hint">تصویر منتخب کریں۔ 5MB تک JPG، PNG یا WEBP فائل اپ لوڈ ہو سکتی ہے۔</p>
-        <details class="advanced"><summary>مزید تفصیلات (اختیاری)</summary>
-        <div class="form-grid">
+          <div class="field"><label for="imageFile">پروڈکٹ کی تصویر اپ لوڈ کریں</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+          <img id="imagePreview" class="preview" alt="پروڈکٹ کی تصویر">
+          <p class="hint">JPG، PNG یا WEBP تصویر، زیادہ سے زیادہ 5MB۔</p>
+        </div>
+        <details class="advanced"><summary>مزید تفصیلات (اختیاری) — یہاں کلک کریں</summary>
           <div class="field"><label for="category">کیٹیگری</label><select id="category"><option>Clothing</option><option>Abayas</option><option>Kurtas & Shalwar Kameez</option><option>Western Wear</option><option>Event & Wedding</option><option>Handbags</option><option>Shoes</option><option>Watches</option><option>Jewellery</option><option>Perfumes</option><option>Beauty</option><option>Accessories</option><option>Other</option></select></div>
           <div class="field"><label for="audience">کس کے لیے؟</label><select id="audience"><option>Ladies</option><option>Gents</option><option>Unisex</option></select></div>
           <div class="field"><label for="comparePrice">پرانے قیمت (اختیاری)</label><input id="comparePrice" type="number" min="0" step="0.01" placeholder="اختیاری"></div>
           <div class="field"><label for="stock">اسٹاک کی تعداد</label><input id="stock" type="number" min="0" step="1" value="0"></div>
-        </div>
-        <div class="field"><label for="imageUrl">تصویر کا لنک (اگر اپ لوڈ نہ کریں)</label><input id="imageUrl" type="url" placeholder="https://..."></div>
-        <div class="field"><label for="description">پروڈکٹ کی تفصیل</label><textarea id="description" rows="3" maxlength="1200" placeholder="کپڑا، سائز، رنگ وغیرہ"></textarea></div>
-        <label class="check"><input id="featured" type="checkbox"> ہوم پیج پر نمایاں کریں</label>
-        <label class="check"><input id="active" type="checkbox" checked> ویب سائٹ پر دکھائیں</label>
+          <div class="field"><label for="imageUrl">تصویر کا لنک (اگر فائل اپ لوڈ نہ کریں)</label><input id="imageUrl" type="url" placeholder="https://..."></div>
+          <div class="field"><label for="description">پروڈکٹ کی تفصیل</label><textarea id="description" rows="3" maxlength="1200" placeholder="کپڑا، سائز، رنگ وغیرہ"></textarea></div>
+          <label class="check"><input id="featured" type="checkbox"> ہوم پیج پر نمایاں کریں</label>
+          <label class="check"><input id="active" type="checkbox" checked> ویب سائٹ پر دکھائیں</label>
         </details>
         <div class="actions"><button class="btn dark" id="saveBtn" type="submit">محفوظ کریں</button><button class="btn light" id="clearBtn" type="button">فارم صاف کریں</button></div>
       </form>

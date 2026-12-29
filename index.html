@@ -110,6 +110,26 @@ footer .brand{color:var(--ivory)}
 .copy{border-top:1px solid #213a31;margin-top:40px;padding-top:20px;text-align:center;font-size:11px;letter-spacing:1px}
 .float{position:fixed;right:18px;bottom:18px;z-index:25;background:#1f9d55;color:#fff;border-radius:99px;padding:11px 20px;font-size:13px;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.25)}
 
+.card .pic,.card h3{cursor:pointer}
+.view{position:absolute;inset:0;width:100%;background:none;border:0}
+.pic .tag{pointer-events:none}.tag.sold{background:#8f2f26;color:#fff}
+.pic.out img{filter:grayscale(1);opacity:.65}
+dialog{width:min(880px,calc(100% - 24px));max-height:92vh;border:0;border-radius:18px;padding:0;background:var(--ivory);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(8,20,16,.7)}
+.detail{display:grid;grid-template-columns:1fr 1fr}
+.detail>img{width:100%;height:100%;max-height:88vh;object-fit:contain;background:var(--sand)}
+.detail>div{padding:52px 28px 28px}
+.detail h2{font-size:36px;margin:6px 0 10px}
+.detail .price{font-size:20px;margin:14px 0}
+.detail .btn{width:100%;margin-top:22px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.opts button{border:1px solid #cdbd9c;background:none;border-radius:99px;padding:5px 16px;color:var(--ink)}
+.opts button[aria-pressed=true]{background:var(--green);color:var(--gold2);border-color:var(--green)}
+.label{margin-top:16px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.warn{color:#8f2f26;font-size:13px;margin:10px 0 0;min-height:20px}
+.close{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px}
+@media(max-width:650px){.detail{grid-template-columns:1fr}.detail>img{height:auto;max-height:55vh}.detail>div{padding:20px}}
+
 @media(max-width:920px){
 .hero .wrap{grid-template-columns:1fr;text-align:center;gap:50px}
 .hero p{margin-left:auto;margin-right:auto}.hero .actions{justify-content:center}
@@ -203,6 +223,8 @@ nav.open{display:flex}
 </div></footer>
 <a class="float" href="https://wa.me/923354396571" target="_blank" rel="noopener">WhatsApp</a>
 
+<dialog id="modal" aria-labelledby="mTitle"><button class="close" id="close" aria-label="Close">×</button><div id="detail"></div></dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -227,14 +249,46 @@ function render(){
   if(!names.includes(filter))names.push(filter);
   $('chips').innerHTML=names.map(n=>'<button class="chip" data-filter="'+esc(n)+'" aria-pressed="'+(n===filter)+'">'+esc(n)+'</button>').join('');
   const list=items.filter(p=>filter==='All'||p.category===filter||p.audience===filter||(p.audience==='Unisex'&&(filter==='Ladies'||filter==='Gents')));
-  $('grid').innerHTML=list.length?list.map(p=>{
+  shown=list;
+  $('grid').innerHTML=list.length?list.map((p,i)=>{
     const msg=encodeURIComponent('Assalam o Alaikum, I am interested in: '+p.title+(p.price?' ('+money(p.price)+')':''));
     const old=Number(p.compare_at_price)>Number(p.price)?'<s>'+money(p.compare_at_price)+'</s>':'';
-    return '<article class="card"><div class="pic">'+(p.image_url?'<img loading="lazy" src="'+esc(p.image_url)+'" alt="'+esc(p.title)+'">':'')+
-    '<span class="tag">'+(p.is_featured?'Featured':(p.price!=null?esc(p.category):'Style idea'))+'</span></div><div class="info"><small>'+esc(p.audience)+' · '+esc(p.category)+'</small><h3>'+esc(p.title)+'</h3><p>'+esc(p.description||'Discover this look at Fashion Closet.')+'</p>'+
-    '<div class="price">'+(p.price!=null?old+money(p.price):'')+'</div><a class="order" target="_blank" rel="noopener" href="https://wa.me/923354396571?text='+msg+'">'+(p.price!=null?'Order on WhatsApp':'Ask on WhatsApp')+'</a></div></article>';
+    return '<article class="card" data-i="'+i+'"><div class="pic'+(p.sold_out?' out':'')+'">'+(p.image_url?'<img loading="lazy" src="'+esc(p.image_url)+'" alt="'+esc(p.title)+'">':'')+
+    '<button class="view" aria-label="View '+esc(p.title)+'"></button><span class="tag'+(p.sold_out?' sold':'')+'">'+(p.sold_out?'Sold Out':p.is_featured?'Featured':(p.price!=null?esc(p.category):'Style idea'))+'</span></div><div class="info"><small>'+esc(p.audience)+' · '+esc(p.category)+'</small><h3>'+esc(p.title)+'</h3><p>'+esc(p.description||'Discover this look at Fashion Closet.')+'</p>'+
+    '<div class="price">'+(p.price!=null?old+money(p.price):'')+'</div><a class="order" target="_blank" rel="noopener" href="https://wa.me/923354396571?text='+msg+'">'+(p.sold_out?'Ask about restock':p.price!=null?'Order on WhatsApp':'Ask on WhatsApp')+'</a></div></article>';
   }).join(''):'<div class="empty">New '+esc(filter)+' items are coming soon.<br><a href="https://wa.me/923354396571" target="_blank" rel="noopener"><u>Ask us on WhatsApp</u></a></div>';
 }
+let shown=[],current,picked={};
+const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+function openProduct(p){
+  current=p;picked={};
+  const group=(key,label,values)=>values.length?'<div class="label">'+label+'</div><div class="opts">'+values.map(v=>'<button type="button" data-key="'+key+'" data-value="'+esc(v)+'" aria-pressed="false">'+esc(v)+'</button>').join('')+'</div>':'';
+  const old=Number(p.compare_at_price)>Number(p.price)?'<s>'+money(p.compare_at_price)+'</s>':'';
+  $('detail').innerHTML='<div class="detail">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.title)+'">':'<span></span>')+'<div><span class="eyebrow">'+esc(p.audience)+' · '+esc(p.category)+'</span><h2 id="mTitle">'+esc(p.title)+'</h2>'+
+  (p.sold_out?'<span class="tag sold" style="position:static">Sold Out</span>':'')+(p.price!=null?'<div class="price">'+old+money(p.price)+'</div>':'')+'<p>'+esc(p.description||'Discover this look at Fashion Closet.')+'</p>'+
+  (p.sold_out?'':group('Size','Size',split(p.sizes))+group('Color','Colour',split(p.colors)))+
+  '<button type="button" class="btn" id="order">'+(p.sold_out?'Ask about restock':'Order on WhatsApp')+'</button><p class="warn" id="warn" role="alert"></p></div></div>';
+  $('modal').showModal();
+}
+function order(){
+  const p=current;
+  if(!p.sold_out){
+    const need=[['Size',p.sizes],['Color',p.colors]].filter(([k,v])=>split(v).length&&!picked[k]).map(([k])=>k.toLowerCase());
+    if(need.length){$('warn').textContent='Please choose a '+need.join(' and ')+'.';return;}
+  }
+  const lines=['Assalam o Alaikum, '+(p.sold_out?'will this be back in stock?':'I want to order:'),p.title+(p.price!=null?' ('+money(p.price)+')':''),...Object.entries(picked).map(([k,v])=>k+': '+v)];
+  window.open('https://wa.me/923354396571?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
+}
+$('close').addEventListener('click',()=>$('modal').close());
+$('modal').addEventListener('click',e=>{
+  if(e.target===$('modal'))return $('modal').close();
+  const o=e.target.closest('[data-key]');
+  if(o){picked[o.dataset.key]=o.dataset.value;o.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===o));$('warn').textContent='';}
+  if(e.target.closest('#order'))order();
+});
+$('grid').addEventListener('click',e=>{
+  if(e.target.closest('.view,h3'))openProduct(shown[e.target.closest('[data-i]').dataset.i]);
+});
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-filter]');
   if(t){filter=t.dataset.filter;render();}
@@ -245,7 +299,7 @@ render();
 (async()=>{
   if(!window.supabase)return;
   const sb=window.supabase.createClient('https://eajnqwjfquxxkdkuhube.supabase.co','sb_publishable_11DsTQSwLlVLkJk4bbt74Q_tgoop5Xw');
-  const {data,error}=await sb.from('products').select('id,title,description,category,audience,price,compare_at_price,image_url,is_featured').eq('is_active',true).order('created_at',{ascending:false});
+  const {data,error}=await sb.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false});
   if(!error&&data&&data.length){items=data;render();}
 })();
 </script>

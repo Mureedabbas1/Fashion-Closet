@@ -139,6 +139,9 @@ body{background:radial-gradient(ellipse at 8% 0%,rgba(198,161,91,.14),transparen
           <div class="field"><label for="comparePrice">Compare-at Price (Optional)</label><input id="comparePrice" type="number" min="0" step="0.01" placeholder="Optional"></div>
           <div class="field"><label for="stock">Stock Quantity</label><input id="stock" type="number" min="0" step="1" value="0"></div>
           <div class="field"><label for="imageUrl">Image URL (if not uploading a file)</label><input id="imageUrl" type="url" placeholder="https://..."></div>
+          <div id="optionFields" hidden><div class="field"><label for="sizes">Sizes (separate with commas)</label><input id="sizes" maxlength="200" placeholder="S, M, L, XL"></div>
+          <div class="field"><label for="colors">Colours (separate with commas)</label><input id="colors" maxlength="200" placeholder="Black, Maroon, Green"></div>
+          <label class="check"><input id="soldOut" type="checkbox"> Mark as Sold Out</label></div>
           <div class="field"><label for="description">Product Description</label><textarea id="description" rows="3" maxlength="1200" placeholder="Fabric, size, colour, etc."></textarea></div>
           <label class="check"><input id="featured" type="checkbox"> Feature on Homepage</label>
           <label class="check"><input id="active" type="checkbox" checked> Show on Website</label>
@@ -161,7 +164,9 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_11DsTQSwLlVLkJk4bbt74Q_tgoop5Xw';
 const ADMIN_EMAIL='fashioncloset469@gmail.com';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
-let products=[];
+let products=[],hasOptions=false;
+// Size, colour and sold-out fields appear only after the database has these columns
+async function checkOptions(){const {error}=await client.from('products').select('sizes,colors,sold_out').limit(1);hasOptions=!error;$('optionFields').hidden=!hasOptions;}
 function notice(id,message,error=false){const el=$(id);el.textContent=message;el.className='notice show'+(error?' error':'');}
 function hideNotice(id){$(id).className='notice';}
 function money(v){return 'PKR '+Number(v||0).toLocaleString('en-PK');}
@@ -169,7 +174,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function showDashboard(user){
   if(!user||String(user.email||'').toLowerCase()!==ADMIN_EMAIL){await client.auth.signOut();$('dashboard').hidden=true;$('loginPanel').hidden=false;notice('loginNotice','This account is not authorised for Fashion Closet admin access.',true);return;}
   $('loginPanel').hidden=true;$('dashboard').hidden=false;$('signedInAs').textContent='Signed in as '+user.email;
-  await loadProducts();
+  await checkOptions();await loadProducts();
 }
 async function loadProducts(){
   $('productList').innerHTML='<div class="empty">Loading catalogue…</div>';
@@ -182,12 +187,12 @@ function renderProducts(){
   const q=$('search').value.toLowerCase().trim(),f=$('filter').value;
   const shown=products.filter(p=>(!q||(p.title+' '+p.category+' '+p.audience).toLowerCase().includes(q))&&(f==='all'||(f==='active'?p.is_active:!p.is_active)));
   if(!shown.length){$('productList').innerHTML='<div class="empty">No products found. Use the form to add a new product.</div>';return;}
-  $('productList').innerHTML=shown.map(p=>'<article class="product"><img src="'+esc(p.image_url||'')+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><h3>'+esc(p.title)+'</h3><p>'+esc(p.category)+' · '+esc(p.audience)+'<br><b>'+money(p.price)+'</b></p><span class="badge '+(p.is_active?'on':'off')+'">'+(p.is_active?'Active':'Hidden')+'</span><span class="badge">Stock: '+Number(p.stock||0)+'</span>'+(p.is_featured?'<span class="badge">Featured</span>':'')+'</div><div class="product-actions"><button class="btn light" data-edit="'+p.id+'">Edit</button><button class="btn danger" data-delete="'+p.id+'">Delete</button></div></article>').join('');
+  $('productList').innerHTML=shown.map(p=>'<article class="product"><img src="'+esc(p.image_url||'')+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><h3>'+esc(p.title)+'</h3><p>'+esc(p.category)+' · '+esc(p.audience)+'<br><b>'+money(p.price)+'</b></p><span class="badge '+(p.is_active?'on':'off')+'">'+(p.is_active?'Active':'Hidden')+'</span><span class="badge">Stock: '+Number(p.stock||0)+'</span>'+(p.is_featured?'<span class="badge">Featured</span>':'')+(p.sold_out?'<span class="badge off">Sold Out</span>':'')+'</div><div class="product-actions"><button class="btn light" data-edit="'+p.id+'">Edit</button><button class="btn danger" data-delete="'+p.id+'">Delete</button></div></article>').join('');
 }
 function resetForm(){ $('productForm').reset();$('productId').value='';$('price').value='0';$('stock').value='0';$('active').checked=true;$('formTitle').textContent='Add a New Product';$('saveBtn').textContent='Save Product';$('imageUrl').value='';$('imagePreview').style.display='none';$('imageFile').value='';}
 function editProduct(id){
  const p=products.find(x=>x.id===id);if(!p)return;
- $('productId').value=p.id;$('title').value=p.title;$('category').value=p.category;$('audience').value=p.audience;$('price').value=p.price;$('comparePrice').value=p.compare_at_price??'';$('stock').value=p.stock;$('imageUrl').value=p.image_url||'';$('description').value=p.description||'';$('featured').checked=p.is_featured;$('active').checked=p.is_active;$('formTitle').textContent='Edit product';$('saveBtn').textContent='Save Changes';
+ $('productId').value=p.id;$('title').value=p.title;$('category').value=p.category;$('audience').value=p.audience;$('price').value=p.price;$('comparePrice').value=p.compare_at_price??'';$('stock').value=p.stock;$('imageUrl').value=p.image_url||'';$('description').value=p.description||'';$('sizes').value=p.sizes||'';$('colors').value=p.colors||'';$('soldOut').checked=!!p.sold_out;$('featured').checked=p.is_featured;$('active').checked=p.is_active;$('formTitle').textContent='Edit product';$('saveBtn').textContent='Save Changes';
  if(p.image_url){$('imagePreview').src=p.image_url;$('imagePreview').style.display='block';}else $('imagePreview').style.display='none';
  $('imageFile').value='';$('productForm').scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -212,6 +217,7 @@ $('productForm').addEventListener('submit',async e=>{
     const {data:publicData}=client.storage.from('fashion-products').getPublicUrl(path);imageUrl=publicData.publicUrl;
   }
   const payload={title:$('title').value.trim(),category:$('category').value,audience:$('audience').value,price:Number($('price').value),compare_at_price:$('comparePrice').value===''?null:Number($('comparePrice').value),stock:Number($('stock').value||0),image_url:imageUrl,description:$('description').value.trim(),is_featured:$('featured').checked,is_active:$('active').checked,updated_at:new Date().toISOString()};
+  if(hasOptions)Object.assign(payload,{sizes:$('sizes').value.trim(),colors:$('colors').value.trim(),sold_out:$('soldOut').checked});
   if(!payload.title)throw new Error('Please enter a product name.');
   const result=id?await client.from('products').update(payload).eq('id',id):await client.from('products').insert(payload);
   if(result.error)throw result.error;

@@ -16,6 +16,16 @@
 <style>
 :root{--green:#10261f;--green2:#1a3a30;--gold:#c9a45c;--gold2:#e8d3a2;--ivory:#faf6ee;--sand:#f0e8da;--ink:#17201c;--muted:#6f746d;--line:#e4dac8}
 *{box-sizing:border-box}
+.welcome-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at center,#1d4031 0%,#10261f 58%,#091811 100%);color:var(--ivory);animation:welcomeFade 3s ease forwards}
+.welcome-content{text-align:center;padding:24px;animation:welcomeRise .8s ease both}
+.welcome-content img{width:clamp(112px,22vw,168px);height:clamp(112px,22vw,168px);object-fit:cover;border-radius:50%;padding:5px;background:#fff;border:2px solid var(--gold);box-shadow:0 0 0 8px rgba(201,164,92,.12),0 18px 55px rgba(0,0,0,.28);margin:0 auto 22px}
+.welcome-name{font:600 clamp(25px,5vw,42px)/1.1 'Cormorant Garamond',serif;letter-spacing:4px;color:var(--ivory)}
+.welcome-tagline{font-size:10px;letter-spacing:3px;color:var(--gold2);margin-top:10px}
+.welcome-line{display:block;width:0;height:2px;margin:22px auto 0;background:var(--gold);animation:welcomeLine 2s ease .2s forwards}
+@keyframes welcomeFade{0%,78%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}
+@keyframes welcomeRise{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes welcomeLine{to{width:90px}}
+@media(prefers-reduced-motion:reduce){.welcome-screen{animation:none;opacity:0;visibility:hidden}.welcome-content,.welcome-line{animation:none}}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;background:var(--ivory);color:var(--ink);font:300 16px/1.7 'Jost',sans-serif;overflow-x:hidden}
 a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
@@ -153,6 +163,14 @@ nav.open{display:flex}
 </style>
 </head>
 <body>
+<div class="welcome-screen" id="welcomeScreen" role="status" aria-label="Welcome to Fashion Closet">
+  <div class="welcome-content">
+    <img src="logo.png" alt="Fashion Closet logo">
+    <div class="welcome-name">FASHION CLOSET</div>
+    <div class="welcome-tagline">WEAR THE BEST, BE THE BEST</div>
+    <span class="welcome-line"></span>
+  </div>
+</div>
 <div class="announce">A new season of style · Delivering across Pakistan</div>
 <header><div class="wrap bar">
   <a class="brand" href="#home"><img src="logo.png" alt="Fashion Closet emblem"><span><b>FASHION CLOSET</b><small>WEAR THE BEST, BE THE BEST</small></span></a>
@@ -227,6 +245,8 @@ nav.open{display:flex}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const welcomeScreen=document.getElementById('welcomeScreen');
+if(welcomeScreen){window.setTimeout(()=>welcomeScreen.remove(),3000);}
 const $=id=>document.getElementById(id);
 const menu=$('menu'),nav=$('nav');
 function setMenu(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.textContent=open?'×':'☰';}

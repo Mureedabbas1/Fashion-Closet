@@ -163,6 +163,20 @@ nav.open{display:flex}
 .brand small{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.marquee div{animation:none}}
+
+/* Elegant welcome offer popup */
+.fc-popup{position:fixed;inset:0;z-index:10000;display:none;place-items:center;padding:18px;background:rgba(5,16,12,.72);backdrop-filter:blur(5px)}
+.fc-popup.show{display:grid;animation:fcFade .25s ease both}
+.fc-popup-card{position:relative;width:min(460px,100%);padding:42px 30px 32px;text-align:center;color:var(--ivory);background:radial-gradient(circle at top,#244638,var(--green) 65%);border:1px solid var(--gold);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.38)}
+.fc-popup-card:before{content:'';position:absolute;inset:8px;border:1px solid rgba(201,164,92,.28);border-radius:12px;pointer-events:none}
+.fc-popup-kicker{font-size:10px;letter-spacing:3px;color:var(--gold2);text-transform:uppercase}
+.fc-popup-card h2{font-size:clamp(34px,7vw,46px);margin:12px 0;color:var(--ivory)}
+.fc-popup-card p{font-size:14px;line-height:1.8;color:#d4ddd6;margin:0 auto 22px;max-width:340px}
+.fc-popup-card .fc-popup-tag{font:italic 500 20px 'Cormorant Garamond',serif;color:var(--gold2);margin-bottom:24px}
+.fc-popup-close{position:absolute;z-index:2;right:14px;top:12px;width:36px;height:36px;border:1px solid rgba(232,211,162,.45);border-radius:50%;background:transparent;color:var(--ivory);font-size:23px;line-height:1}
+.fc-popup-card .btn{position:relative;z-index:1;min-width:190px}
+@keyframes fcFade{from{opacity:0}to{opacity:1}}
+@media(max-width:480px){.fc-popup-card{padding:40px 22px 28px}}
 </style>
 </head>
 <body>
@@ -172,6 +186,17 @@ nav.open{display:flex}
     <div class="welcome-name">FASHION CLOSET</div>
     <div class="welcome-tagline">WEAR THE BEST, BE THE BEST</div>
     <span class="welcome-line"></span>
+  </div>
+</div>
+
+<div class="fc-popup" id="fcPopup" role="dialog" aria-modal="true" aria-labelledby="fcPopupTitle">
+  <div class="fc-popup-card">
+    <button class="fc-popup-close" id="fcPopupClose" type="button" aria-label="Close popup">×</button>
+    <div class="fc-popup-kicker">A little style inspiration</div>
+    <h2 id="fcPopupTitle">Your Style,<br> Your Moment!</h2>
+    <p>Discover the latest fashion, explore beautiful collections, and find the perfect look for every occasion.</p>
+    <div class="fc-popup-tag">Look Good. Feel Confident. Shop Your Style.</div>
+    <a class="btn" id="fcPopupExplore" href="#shop">Explore Collection</a>
   </div>
 </div>
 <div class="announce">A new season of style · Delivering across Pakistan</div>
@@ -251,6 +276,15 @@ nav.open{display:flex}
 const welcomeScreen=document.getElementById('welcomeScreen');
 if(welcomeScreen){window.setTimeout(()=>welcomeScreen.remove(),3000);}
 const $=id=>document.getElementById(id);
+const fcPopup=$('fcPopup');
+function closeFcPopup(){fcPopup.classList.remove('show');}
+$('fcPopupClose').addEventListener('click',closeFcPopup);
+$('fcPopupExplore').addEventListener('click',closeFcPopup);
+fcPopup.addEventListener('click',e=>{if(e.target===fcPopup)closeFcPopup();});
+if(!sessionStorage.getItem('fcWelcomePopupSeen')){
+  window.setTimeout(()=>{fcPopup.classList.add('show');sessionStorage.setItem('fcWelcomePopupSeen','1');},3400);
+}
+
 const menu=$('menu'),nav=$('nav');
 function setMenu(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.textContent=open?'×':'☰';}
 menu.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));

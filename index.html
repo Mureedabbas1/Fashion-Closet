@@ -282,7 +282,7 @@ $('fcPopupClose').addEventListener('click',closeFcPopup);
 $('fcPopupExplore').addEventListener('click',closeFcPopup);
 fcPopup.addEventListener('click',e=>{if(e.target===fcPopup)closeFcPopup();});
 if(!sessionStorage.getItem('fcWelcomePopupSeen')){
-  window.setTimeout(()=>{fcPopup.classList.add('show');sessionStorage.setItem('fcWelcomePopupSeen','1');},7000);
+  window.setTimeout(()=>{fcPopup.classList.add('show');sessionStorage.setItem('fcWelcomePopupSeen','1');},10000);
 }
 
 const menu=$('menu'),nav=$('nav');

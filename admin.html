@@ -101,6 +101,32 @@ body{background:radial-gradient(ellipse at 8% 0%,rgba(198,161,91,.14),transparen
 @media(max-width:880px){.layout{grid-template-columns:1fr}.heading{padding:22px}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.wrap{padding:0 12px;margin:20px auto}.top{height:68px;padding:0 14px}.brand{font-size:17px;letter-spacing:1px}.brand img{width:40px;height:40px}.heading{padding:19px;border-radius:17px}.heading h1{font-size:34px}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:34px}.panel{padding:17px}.product{grid-template-columns:60px minmax(0,1fr);gap:10px}.product img{width:60px;height:74px}.product-actions{grid-column:2;flex-direction:row}}
 
+
+/* Separate image studio */
+.admin-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.admin-tab{border:1px solid #d8c9ad;background:#fff;color:var(--green);border-radius:12px;padding:12px 20px;font-weight:600}
+.admin-tab[aria-selected="true"]{background:var(--green);border-color:var(--green);color:var(--gold2)}
+.image-studio-grid{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:20px;align-items:start}
+.dropzone{border:2px dashed #cdbd9c;background:#fdfbf7;border-radius:16px;padding:24px;text-align:center}
+.dropzone strong{display:block;color:var(--green);font-size:17px}
+.dropzone input{display:block;width:100%;margin-top:15px}
+.image-preview-grid,.library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:16px}
+.preview-tile,.library-card{min-width:0;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px}
+.preview-tile img,.library-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;background:#f2ede3}
+.preview-tile small,.library-card small{display:block;color:var(--muted);overflow-wrap:anywhere;margin-top:7px}
+.image-result{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;padding:11px;border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#fff}
+.image-result img{width:58px;height:58px;object-fit:cover;border-radius:8px}
+.image-result code{font-size:11px;overflow-wrap:anywhere;white-space:normal}
+.image-result .btn,.library-card .btn{min-height:34px;padding:5px 10px;font-size:11px}
+.image-result-actions,.library-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.library-card h3{font-size:18px;margin:8px 0 2px;overflow-wrap:anywhere}
+.library-card p{font-size:11px;color:var(--muted);margin:4px 0;overflow-wrap:anywhere}
+.status-pill{display:inline-block;padding:3px 8px;border-radius:30px;background:#e8f2e9;color:#246b45;font-size:11px;font-weight:600}
+.instruction{background:#f6f0e3;border:1px solid #e8d8b8;border-left:4px solid var(--gold);border-radius:12px;padding:15px;margin-top:18px}
+.instruction strong{display:block;color:var(--green);margin-bottom:5px}
+@media(max-width:900px){.image-studio-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.admin-tab{flex:1;padding:11px 9px}.image-preview-grid,.library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -120,6 +146,11 @@ body{background:radial-gradient(ellipse at 8% 0%,rgba(198,161,91,.14),transparen
 <section id="dashboard" hidden>
   <div class="heading"><div><p style="color:#96733a;font-size:11px;letter-spacing:2px;margin:0 0 8px">FASHION CLOSET · CONTROL ROOM</p><h1>Product Management</h1><p class="muted" id="signedInAs"></p></div><button class="btn light" id="logoutBtn">Log Out</button></div>
   <div id="dashNotice" class="notice"></div>
+  <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+    <button class="admin-tab" type="button" role="tab" id="productsTab" aria-controls="productsSection" aria-selected="true">Product Management</button>
+    <button class="admin-tab" type="button" role="tab" id="imagesTab" aria-controls="imagesSection" aria-selected="false">Image Upload & Library</button>
+  </div>
+  <div id="productsSection">
   <div class="stats" id="stats"><button class="stat is-selected" type="button" data-stat-filter="all" aria-pressed="true"><small>Total Products</small><strong id="totalCount">0</strong></button><button class="stat" type="button" data-stat-filter="active" aria-pressed="false"><small>Active Products</small><strong id="activeCount">0</strong></button><button class="stat" type="button" data-stat-filter="featured" aria-pressed="false"><small>Featured Products</small><strong id="featuredCount">0</strong></button><button class="stat" type="button" data-stat-filter="out" aria-pressed="false"><small>Out of Stock</small><strong id="outCount">0</strong></button></div>
   <div class="layout">
     <section class="panel">
@@ -135,9 +166,9 @@ body{background:radial-gradient(ellipse at 8% 0%,rgba(198,161,91,.14),transparen
         <div class="primary-field">
           <div class="field"><label for="title">Product Name *</label><input id="title" maxlength="120" required placeholder="e.g. Elegant Lawn Suit"></div>
           <div class="field"><label for="price">Price (PKR) *</label><input id="price" type="number" min="0" step="0.01" required value="0"></div>
-          <div class="field"><label for="imageFile">Upload Product Image</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" multiple></div>
+          <div class="field"><label for="imageFile">Upload Product Image</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif" multiple></div>
           <div id="imagePreview" class="image-gallery-preview" aria-live="polite"></div>
-          <p class="hint">JPG, PNG or WEBP · Up to 5 images per product · Maximum 5MB each.</p>
+          <p class="hint">JPG, PNG, WEBP or AVIF · Up to 5 images per product · Maximum 5MB each.</p>
         </div>
         <details class="advanced"><summary>Additional Details (Optional) — Click to Expand</summary>
           <div class="field"><label for="category">Category</label><select id="category"><option>Clothing</option><option>Abayas</option><option>Kurtas & Shalwar Kameez</option><option>Western Wear</option><option>Event & Wedding</option><option>Handbags</option><option>Shoes</option><option>Watches</option><option>Jewellery</option><option>Perfumes</option><option>Beauty</option><option>Accessories</option><option>Other</option></select></div>
@@ -161,8 +192,30 @@ body{background:radial-gradient(ellipse at 8% 0%,rgba(198,161,91,.14),transparen
       <div class="products" id="productList"><div class="empty">Loading products…</div></div>
     </section>
   </div>
+  </div>
+  <section id="imagesSection" hidden>
+    <div class="heading" style="margin-top:8px"><div><p style="color:#96733a;font-size:11px;letter-spacing:2px;margin:0 0 8px">TRENDAURA STORE · IMAGE STUDIO</p><h1>Image Upload & Library</h1><p class="muted">Upload and organise product photos separately from publishing products.</p></div></div>
+    <div class="image-studio-grid">
+      <section class="panel">
+        <h2>Upload Product Images</h2>
+        <p class="hint">Choose multiple photos. Each image receives its own permanent ID after a successful upload.</p>
+        <div class="dropzone"><strong>Select product photos</strong><span class="hint">JPG · PNG · WEBP · AVIF — maximum 5MB each</span><input id="libraryFiles" type="file" accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif" multiple></div>
+        <div id="libraryPreview" class="image-preview-grid" aria-live="polite"></div>
+        <div class="actions"><button class="btn dark" id="uploadLibraryBtn" type="button" disabled>Upload Selected Images</button><button class="btn light" id="clearLibrarySelection" type="button">Clear</button></div>
+        <div id="uploadResults" aria-live="polite"></div>
+        <div id="nextStepInstruction" class="instruction" hidden><strong>Next step</strong>Send me the Product ID here, along with the product name, price, category, stock and any details you want shown.</div>
+      </section>
+      <section class="panel">
+        <h2>Image Library</h2>
+        <p class="hint">All images registered in this library. Search by image ID or original filename.</p>
+        <div class="toolbar"><input id="imageLibrarySearch" type="search" placeholder="Search Product ID or filename…"><button class="btn light" id="copyAllImageIds" type="button">Copy All Product IDs</button></div>
+        <div id="imageLibraryCount" class="hint">Loading image library…</div>
+        <div id="imageLibraryGrid" class="library-grid"><div class="empty">Loading images…</div></div>
+      </section>
+    </div>
+  </section>
 </section>
-<div class="footer">Fashion Closet · Secure Admin Panel · Product data is stored in Supabase</div>
+<div class="footer">Fashion Closet · Secure Admin Panel · Product data is stored in Supabase</div>Fashion Closet · Secure Admin Panel · Product data is stored in Supabase</div>
 </main>
 <script>
 const SUPABASE_URL='https://eajnqwjfquxxkdkuhube.supabase.co';
@@ -178,10 +231,113 @@ function hideNotice(id){$(id).className='notice';}
 function money(v){return 'PKR '+Number(v||0).toLocaleString('en-PK');}
 function renderImagePreview(){previewObjectUrls.forEach(url=>URL.revokeObjectURL(url));previewObjectUrls=[];const urls=[...existingImages];const files=Array.from($('imageFile').files||[]);const fileUrls=files.map(f=>{const url=URL.createObjectURL(f);previewObjectUrls.push(url);return url;});$('imagePreview').innerHTML=[...urls.map(u=>'<img src="'+esc(u)+'" alt="Saved product photo">'),...fileUrls.map(u=>'<img src="'+u+'" alt="New product photo">')].join('');}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let imageLibrary=[],libraryPreviewUrls=[];
+const IMAGE_MIME_TYPES=['image/jpeg','image/png','image/webp','image/avif'];
+const IMAGE_EXTENSIONS=['jpg','jpeg','png','webp','avif'];
+function clearLibraryPreviews(){libraryPreviewUrls.forEach(url=>URL.revokeObjectURL(url));libraryPreviewUrls=[];}
+function renderLibraryPreview(){
+  clearLibraryPreviews();
+  const files=Array.from($('libraryFiles').files||[]);
+  $('uploadLibraryBtn').disabled=!files.length;
+  $('libraryPreview').innerHTML=files.map(file=>{
+    const url=URL.createObjectURL(file);libraryPreviewUrls.push(url);
+    return '<div class="preview-tile"><img src="'+url+'" alt="'+esc(file.name)+'"><small>'+esc(file.name)+'</small><small>'+(file.size/1024/1024).toFixed(2)+' MB</small></div>';
+  }).join('');
+}
+function imageIdMarkup(item){
+  return '<code>'+esc(item.image_id)+'</code><div class="image-result-actions"><button class="btn light" type="button" data-copy-id="'+esc(item.image_id)+'">Copy ID</button><button class="btn light" type="button" data-copy-url="'+esc(item.image_url)+'">Copy URL</button></div>';
+}
+async function loadImageLibrary(){
+  $('imageLibraryGrid').innerHTML='<div class="empty">Loading image library…</div>';
+  const {data,error}=await client.from('admin_image_library').select('*').order('created_at',{ascending:false});
+  if(error){$('imageLibraryCount').textContent='Could not load image library: '+error.message;$('imageLibraryGrid').innerHTML='<div class="empty">Image library is unavailable.</div>';return;}
+  imageLibrary=data||[];renderImageLibrary();
+}
+function renderImageLibrary(){
+  const q=$('imageLibrarySearch').value.trim().toLowerCase();
+  const shown=imageLibrary.filter(item=>!q||item.image_id.toLowerCase().includes(q)||item.filename.toLowerCase().includes(q));
+  $('imageLibraryCount').textContent=shown.length+' of '+imageLibrary.length+' images';
+  $('imageLibraryGrid').innerHTML=shown.length?shown.map(item=>'<article class="library-card"><img loading="lazy" src="'+esc(item.image_url)+'" alt="'+esc(item.filename)+'"><h3>'+esc(item.image_id)+'</h3><p>'+esc(item.filename)+'</p><p>'+(item.size_bytes/1024/1024).toFixed(2)+' MB · '+esc(item.mime_type)+'</p><span class="status-pill">Uploaded</span><div class="library-actions"><button class="btn light" type="button" data-copy-id="'+esc(item.image_id)+'">Copy ID</button><button class="btn light" type="button" data-copy-url="'+esc(item.image_url)+'">Copy URL</button><button class="btn danger" type="button" data-delete-image="'+esc(item.image_id)+'">Delete</button></div></article>').join(''):'<div class="empty">No images found.</div>';
+}
+async function uploadLibraryImages(){
+  const files=Array.from($('libraryFiles').files||[]);
+  if(!files.length)return;
+  for(const file of files){
+    const ext=(file.name.split('.').pop()||'').toLowerCase();
+    if(!IMAGE_MIME_TYPES.includes(file.type)||!IMAGE_EXTENSIONS.includes(ext))throw new Error(file.name+': JPG, PNG, WEBP or AVIF only.');
+    if(file.size>5*1024*1024)throw new Error(file.name+': image exceeds the 5MB limit.');
+    if(file.size===0)throw new Error(file.name+': empty files cannot be uploaded.');
+  }
+  $('uploadLibraryBtn').disabled=true;$('uploadLibraryBtn').textContent='Uploading…';
+  $('uploadResults').innerHTML='';
+  let successes=0;
+  try{
+    for(let i=0;i<files.length;i++){
+      const file=files[i],ext=file.name.split('.').pop().toLowerCase();
+      const safeName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-90)||('image.'+ext);
+      const path='image-library/'+crypto.randomUUID()+'-'+safeName;
+      const row=$('uploadResults').appendChild(document.createElement('div'));
+      row.className='image-result';row.textContent='Uploading '+file.name+'…';
+      const {error:uploadError}=await client.storage.from('fashion-products').upload(path,file,{upsert:false,contentType:file.type});
+      if(uploadError){row.textContent='Failed: '+file.name+' — '+uploadError.message;row.style.borderColor='#a33d32';continue;}
+      const {data:publicData}=client.storage.from('fashion-products').getPublicUrl(path);
+      const {data:record,error:recordError}=await client.from('admin_image_library').insert({storage_path:path,image_url:publicData.publicUrl,filename:file.name,mime_type:file.type,size_bytes:file.size,uploaded_by:ADMIN_EMAIL}).select('*').single();
+      if(recordError){
+        await client.storage.from('fashion-products').remove([path]);
+        row.textContent='Failed to save image record for '+file.name+': '+recordError.message;row.style.borderColor='#a33d32';continue;
+      }
+      successes++;
+      row.innerHTML='<img src="'+esc(record.image_url)+'" alt=""><div><strong>'+esc(record.image_id)+'</strong><div><span class="status-pill">Uploaded</span></div>'+imageIdMarkup(record)+'</div>';
+    }
+    if(successes){
+      $('nextStepInstruction').hidden=false;
+      $('uploadResults').insertAdjacentHTML('afterbegin','<p class="hint">'+successes+' of '+files.length+' images uploaded successfully.</p>');
+      $('libraryFiles').value='';clearLibraryPreviews();$('libraryPreview').innerHTML='';
+      await loadImageLibrary();
+    }
+  }finally{$('uploadLibraryBtn').disabled=false;$('uploadLibraryBtn').textContent='Upload Selected Images';}
+}
+async function deleteLibraryImage(id){
+  const item=imageLibrary.find(x=>x.image_id===id);if(!item)return;
+  if(!confirm('Permanently delete '+id+' and its stored image? This cannot be undone.'))return;
+  const {error:storageError}=await client.storage.from('fashion-products').remove([item.storage_path]);
+  if(storageError){notice('dashNotice','Could not delete storage image: '+storageError.message,true);return;}
+  const {error}=await client.from('admin_image_library').delete().eq('image_id',id);
+  if(error){notice('dashNotice','Image file was removed, but its database record could not be deleted: '+error.message,true);return;}
+  await loadImageLibrary();notice('dashNotice',id+' deleted from the image library.');
+}
+async function copyText(value){
+  try{await navigator.clipboard.writeText(value);notice('dashNotice','Copied to clipboard.');}
+  catch{notice('dashNotice','Clipboard access was blocked by the browser. Select and copy manually.',true);}
+}
+function showAdminTab(tab){
+  const images=tab==='images';
+  $('productsSection').hidden=images;$('imagesSection').hidden=!images;
+  $('productsTab').setAttribute('aria-selected',String(!images));$('imagesTab').setAttribute('aria-selected',String(images));
+  if(images)loadImageLibrary();
+}
+$('productsTab').addEventListener('click',()=>showAdminTab('products'));
+$('imagesTab').addEventListener('click',()=>showAdminTab('images'));
+$('libraryFiles').addEventListener('change',renderLibraryPreview);
+$('clearLibrarySelection').addEventListener('click',()=>{$('libraryFiles').value='';clearLibraryPreviews();$('libraryPreview').innerHTML='';$('uploadLibraryBtn').disabled=true;});
+$('uploadLibraryBtn').addEventListener('click',async()=>{try{await uploadLibraryImages();}catch(error){notice('dashNotice',error.message||'Image upload failed.',true);$('uploadLibraryBtn').disabled=false;$('uploadLibraryBtn').textContent='Upload Selected Images';}});
+$('imageLibrarySearch').addEventListener('input',renderImageLibrary);
+$('copyAllImageIds').addEventListener('click',()=>copyText(imageLibrary.map(item=>item.image_id).join('\n')));
+$('imageLibraryGrid').addEventListener('click',async event=>{
+  const idButton=event.target.closest('[data-copy-id]'),urlButton=event.target.closest('[data-copy-url]'),deleteButton=event.target.closest('[data-delete-image]');
+  if(idButton)return copyText(idButton.dataset.copyId);
+  if(urlButton)return copyText(urlButton.dataset.copyUrl);
+  if(deleteButton)return deleteLibraryImage(deleteButton.dataset.deleteImage);
+});
+$('uploadResults').addEventListener('click',event=>{
+  const idButton=event.target.closest('[data-copy-id]'),urlButton=event.target.closest('[data-copy-url]');
+  if(idButton)return copyText(idButton.dataset.copyId);
+  if(urlButton)return copyText(urlButton.dataset.copyUrl);
+});
 async function showDashboard(user){
   if(!user||String(user.email||'').toLowerCase()!==ADMIN_EMAIL){await client.auth.signOut();$('dashboard').hidden=true;$('loginPanel').hidden=false;notice('loginNotice','This account is not authorised for Fashion Closet admin access.',true);return;}
   $('loginPanel').hidden=true;$('dashboard').hidden=false;$('signedInAs').textContent='Signed in as '+user.email;
-  await checkOptions();await loadProducts();
+  await checkOptions();await loadProducts();await loadImageLibrary();
 }
 async function loadProducts(){
   $('productList').innerHTML='<div class="empty">Loading catalogue…</div>';

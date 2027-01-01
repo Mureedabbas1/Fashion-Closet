@@ -418,7 +418,7 @@ $('importAiBtn').addEventListener('click',async()=>{
   if(data.image_url!==undefined)$('imageUrl').value=data.image_url;
   if(Array.isArray(data.image_urls)){existingImages=data.image_urls.filter(Boolean).slice(0,5);renderImagePreview();}
   if(data.image_ids!==undefined){
-   if(!Array.isArray(data.image_ids)||!data.image_ids.length||data.image_ids.length>5||data.image_ids.some(id=>typeof id!=='string'||!/^TA-IMG-\\d{4,}$/.test(id)))throw new Error('image_ids must contain 1 to 5 valid TA-IMG IDs.');
+   if(!Array.isArray(data.image_ids)||!data.image_ids.length||data.image_ids.length>5||data.image_ids.some(id=>typeof id!=='string'||!/^TA-IMG-\d{4,}$/.test(id)))throw new Error('image_ids must contain 1 to 5 valid TA-IMG IDs.');
    const {data:matched,error:lookupError}=await client.from('admin_image_library').select('image_id,image_url').in('image_id',data.image_ids);
    if(lookupError)throw lookupError;
    const byId=new Map((matched||[]).map(item=>[item.image_id,item.image_url]));

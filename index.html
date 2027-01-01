@@ -7,7 +7,7 @@
 <meta name="description" content="Fashion Closet Pakistan — ladies and gents fashion, everyday essentials and occasion wear.">
 <meta property="og:title" content="Fashion Closet | Wear the Best">
 <meta property="og:description" content="Ladies and gents fashion in Pakistan.">
-<meta property="og:image" content="https://mureedabbas1.github.io/Fashion-Closet/logo.png">
+<meta property="og:image" content="https://muhammadazlan01.github.io/Fashion-Closet/logo.png">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="logo.png">
@@ -288,13 +288,8 @@ function setMenu(open){nav.classList.toggle('open',open);menu.setAttribute('aria
 menu.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
 
 const U='https://images.unsplash.com/';
-// Sample looks: shown only until real products load from the admin panel
-let items=[
- {title:'Everyday, Elevated',description:'Effortless essentials with a little extra.',category:'Clothing',audience:'Ladies',image_url:U+'photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=85'},
- {title:'The Celebration Look',description:'Make your moments unforgettable.',category:'Event & Wedding',audience:'Ladies',image_url:U+'photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=85'},
- {title:'Modern Essentials',description:'Clean lines. Easy confidence.',category:'Clothing',audience:'Gents',image_url:U+'photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=700&q=85'},
- {title:'Classic Occasion',description:'Sharp style for the big moments.',category:'Event & Wedding',audience:'Gents',image_url:U+'photo-1617137968427-85924c800a22?auto=format&fit=crop&w=700&q=85'}
-];
+let items=[];
+let catalogStatus='loading';
 let filter='All';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>'PKR '+Number(v).toLocaleString('en-PK');
@@ -312,7 +307,7 @@ function render(){
     return '<article class="card" data-i="'+i+'"><div class="pic'+(p.sold_out?' out':'')+'">'+(cardImage?'<img loading="lazy" src="'+esc(cardImage)+'" alt="'+esc(p.title)+'">':'')+
     '<button class="view" aria-label="View '+esc(p.title)+'"></button><span class="tag'+(p.sold_out?' sold':'')+'">'+(p.sold_out?'Sold Out':p.is_featured?'Featured':(p.price!=null?esc(p.category):'Style idea'))+'</span></div><div class="info"><small>'+esc(p.audience)+' · '+esc(p.category)+'</small><h3>'+esc(p.title)+'</h3><p>'+esc(p.description||'Discover this look at Fashion Closet.')+'</p>'+
     '<div class="price">'+(p.price!=null?old+money(p.price):'')+'</div><a class="order" target="_blank" rel="noopener" href="https://wa.me/923354396571?text='+msg+'">'+(p.sold_out?'Ask about restock':p.price!=null?'Order on WhatsApp':'Ask on WhatsApp')+'</a></div></article>';
-  }).join(''):'<div class="empty">New '+esc(filter)+' items are coming soon.<br><a href="https://wa.me/923354396571" target="_blank" rel="noopener"><u>Ask us on WhatsApp</u></a></div>';
+  }).join(''):'<div class="empty">'+(catalogStatus==='loading'?'Loading the latest collection…':catalogStatus==='error'?'We could not load the collection right now. Please refresh the page or contact us on WhatsApp.':'No products are available in this collection yet.')+(catalogStatus==='error'?'<br>':'<br>')+'<a href="https://wa.me/923354396571" target="_blank" rel="noopener"><u>Contact us on WhatsApp</u></a></div>';
 }
 let shown=[],current,picked={};
 const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -358,10 +353,19 @@ document.addEventListener('click',e=>{
 render();
 
 (async()=>{
-  if(!window.supabase)return;
-  const sb=window.supabase.createClient('https://eajnqwjfquxxkdkuhube.supabase.co','sb_publishable_11DsTQSwLlVLkJk4bbt74Q_tgoop5Xw');
-  const {data,error}=await sb.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false});
-  if(!error&&data&&data.length){items=data;render();}
+  try{
+    if(!window.supabase)throw new Error('The catalogue service could not be started.');
+    const sb=window.supabase.createClient('https://eajnqwjfquxxkdkuhube.supabase.co','sb_publishable_11DsTQSwLlVLkJk4bbt74Q_tgoop5Xw');
+    const {data,error}=await sb.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false});
+    if(error)throw error;
+    items=Array.isArray(data)?data:[];
+    catalogStatus='ready';
+  }catch(error){
+    console.error('Fashion Closet catalogue load failed:',error);
+    items=[];
+    catalogStatus='error';
+  }
+  render();
 })();
 </script>
 </body>

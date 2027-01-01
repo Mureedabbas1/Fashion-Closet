@@ -245,7 +245,7 @@ function renderLibraryPreview(){
   }).join('');
 }
 function imageIdMarkup(item){
-  return '<code>'+esc(item.image_id)+'</code><div class="image-result-actions"><button class="btn light" type="button" data-copy-id="'+esc(item.image_id)+'">Copy ID</button><button class="btn light" type="button" data-copy-url="'+esc(item.image_url)+'">Copy URL</button></div>';
+  return '<code>'+esc(item.image_id)+'</code><p style="font-size:11px;overflow-wrap:anywhere;margin:5px 0">'+esc(item.image_url)+'</p><div class="image-result-actions"><button class="btn light" type="button" data-copy-id="'+esc(item.image_id)+'">Copy ID</button><button class="btn light" type="button" data-copy-url="'+esc(item.image_url)+'">Copy URL</button><button class="btn danger" type="button" data-delete-image="'+esc(item.image_id)+'">Delete</button></div>';
 }
 async function loadImageLibrary(){
   $('imageLibraryGrid').innerHTML='<div class="empty">Loading image library…</div>';
@@ -286,7 +286,7 @@ async function uploadLibraryImages(){
         await client.storage.from('fashion-products').remove([path]);
         row.textContent='Failed to save image record for '+file.name+': '+recordError.message;row.style.borderColor='#a33d32';continue;
       }
-      successes++;
+      successes++;imageLibrary.unshift(record);
       row.innerHTML='<img src="'+esc(record.image_url)+'" alt=""><div><strong>'+esc(record.image_id)+'</strong><div><span class="status-pill">Uploaded</span></div>'+imageIdMarkup(record)+'</div>';
     }
     if(successes){
@@ -330,9 +330,10 @@ $('imageLibraryGrid').addEventListener('click',async event=>{
   if(deleteButton)return deleteLibraryImage(deleteButton.dataset.deleteImage);
 });
 $('uploadResults').addEventListener('click',event=>{
-  const idButton=event.target.closest('[data-copy-id]'),urlButton=event.target.closest('[data-copy-url]');
+  const idButton=event.target.closest('[data-copy-id]'),urlButton=event.target.closest('[data-copy-url]'),deleteButton=event.target.closest('[data-delete-image]');
   if(idButton)return copyText(idButton.dataset.copyId);
   if(urlButton)return copyText(urlButton.dataset.copyUrl);
+  if(deleteButton)return deleteLibraryImage(deleteButton.dataset.deleteImage);
 });
 async function showDashboard(user){
   if(!user||String(user.email||'').toLowerCase()!==ADMIN_EMAIL){await client.auth.signOut();$('dashboard').hidden=true;$('loginPanel').hidden=false;notice('loginNotice','This account is not authorised for Fashion Closet admin access.',true);return;}
